@@ -301,6 +301,45 @@ header .round:hover,#albumBtn:hover,#cam[aria-pressed=true]{background:#53698459
 }
 @media(max-width:330px){header #cam{letter-spacing:0;gap:2px;padding:0 5px}nav{gap:4px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
+
+header #soundBtn{width:auto;padding:0 13px}
+header #soundBtn[aria-expanded=true],header #soundBtn[aria-pressed=true]{color:#ffe3a1;background:#60481f80;border-color:#f4d39699}
+.silver header #soundBtn[aria-pressed=true]{background:#36557e80;color:#d8efff;border-color:#c2e6ff88}
+#musicPanel{--tint:#ffe0a6;--veil:#ffe0a63a;position:absolute;right:max(22px,env(safe-area-inset-right));top:calc(max(21px,env(safe-area-inset-top)) + 49px);width:min(337px,calc(100% - 28px));z-index:7;padding:17px 19px 16px;background:linear-gradient(142deg,#13233beb,#061123ef);border:1px solid #adcae33d;box-shadow:0 15px 65px #01081787,inset 0 1px 0 #ffffff0b;border-radius:20px;backdrop-filter:blur(22px);color:#e8f2ff;font-size:13px;max-height:calc(100dvh - 94px - env(safe-area-inset-top));overflow:auto}
+.silver #musicPanel{--tint:#bde7ff;--veil:#afdfff38}
+.musicTop,.nowPlaying,.musicActions,.musicNote,#timeBar,#musicPanel label{display:flex;align-items:center;gap:12px}
+.musicTop,.musicNote{justify-content:space-between}
+.musicTop b{font-size:16px;letter-spacing:2px;font-weight:500}
+#hideMusic{color:#ccddee;width:28px;height:28px;border-radius:50%}
+#hideMusic:hover{background:#fff2}
+#hideMusic svg,#importMusic svg{width:17px;height:17px}
+.nowPlaying{margin:13px 0 16px}
+#playMusic{width:43px;height:43px;flex:none;border-radius:50%;color:#152234;background:linear-gradient(128deg,#fffdf5,var(--tint));box-shadow:0 0 20px var(--veil)}
+#playMusic:hover{filter:brightness(1.12)}
+#playMusic svg{width:22px;height:22px;stroke-width:.8}
+.record{min-width:0;flex:1}
+.record strong,.record small{white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.record strong{font-size:15px;color:var(--tint)}
+.record small{font-size:11px;color:#abbcd4;margin-top:2px;letter-spacing:.5px}
+#levels{display:flex;align-items:center;justify-content:center;gap:3px;height:25px;width:36px}
+#levels i{width:3px;height:100%;border-radius:4px;transform:scaleY(.16);background:var(--tint);box-shadow:0 0 7px var(--veil)}
+#musicPanel label{font-size:12px;color:#c6d6e8;display:grid;grid-template-columns:54px 1fr 32px;gap:8px;margin-top:12px}
+#musicPanel output,#timeBar{font-size:11px;font-variant-numeric:tabular-nums;text-align:right;color:#c5daee}
+#timeBar{margin:-7px 0 13px;gap:8px}
+#musicPanel input[type=range]{flex:1;width:100%;min-width:0;accent-color:var(--tint);height:14px;cursor:pointer;margin:0}
+.musicActions{gap:9px;padding-bottom:5px}
+.musicActions button{border-radius:11px;background:#a4c6fb0e;border:1px solid #c7e1ff33;padding:8px 10px;gap:7px;flex:1;height:37px;font-size:13px}
+#importMusic{border-color:var(--veil);color:var(--tint);background:linear-gradient(150deg,#ffffff13,#c0eaff04)}
+.musicActions button:hover,#importMusic:hover{background:#dbedff24}
+.musicNote{margin-top:15px;border-top:1px solid #adcae329;padding-top:12px;font-size:11px;line-height:1.6;color:#afc1d9}
+#forgetMusic{font-size:11px;color:var(--tint)}
+#attachTrack{display:flex;align-items:center;gap:7px;justify-content:center;margin:16px 0 0;color:#f3d4a7;font-size:12px;cursor:pointer}
+#bundleSong{accent-color:#ffdc9b}
+@media(max-width:780px),(max-height:520px){
+ header #soundBtn{width:35px;padding:0}
+ #soundBtn span{display:none}
+ #musicPanel{right:max(14px,env(safe-area-inset-right));top:calc(max(13px,env(safe-area-inset-top)) + 44px);max-height:calc(100dvh - 69px - env(safe-area-inset-top))}
+}
 </style>
 </head>
 <body>
@@ -335,11 +374,22 @@ header .round:hover,#albumBtn:hover,#cam[aria-pressed=true]{background:#53698459
 <button class="round" id="theme" aria-pressed="false" title="切换配色"><i></i><span id="themeLabel">极光金</span></button>
 <button class="round" id="cam" aria-pressed="false" title="开启手势"><svg><use href="#hand"/></svg><span>开启手势</span></button>
 <button id="albumBtn" class="round" aria-label="照片相册" title="相册与照片导出"><svg><use href="#add"/></svg><span id="albumLabel">照片</span></button>
-<button id="soundBtn" class="round" title="播放音乐" aria-label="播放音乐" aria-pressed="false"><svg><use href="#sound"/></svg></button>
+<button id="soundBtn" class="round" title="音乐与灯光" aria-label="音乐与灯光" aria-expanded="false" aria-controls="musicPanel" aria-pressed="false"><svg><use href="#sound"/></svg><span>音乐</span></button>
 <button id="screenBtn" class="round" title="全屏" aria-label="全屏"><svg><use href="#full"/></svg></button>
 <button id="helpBtn" class="round" title="操作指南" aria-label="操作指南"><svg><use href="#question"/></svg></button>
 </nav>
 </header>
+<section id="musicPanel" hidden aria-label="音乐与灯光">
+<div class="musicTop"><b>音乐与灯光</b><button id="hideMusic" aria-label="收起音乐面板"><svg><use href="#x"/></svg></button></div>
+<div class="nowPlaying"><button id="playMusic" aria-label="播放"><svg viewBox="0 0 24 24"><path id="playPath" d="M7 4 20 12 7 20Z" fill="currentColor"/></svg></button>
+<div class="record"><strong id="trackTitle">平安夜</strong><small id="musicState">内置钟声</small></div><div id="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+<div id="timeBar" hidden><span id="played">0:00</span><input type="range" id="timeSeek" min="0" max="100" value="0" step=".1" aria-label="歌曲进度"><span id="duration">0:00</span></div>
+<div class="musicActions"><button id="importMusic"><svg><use href="#add"/></svg>导入音乐</button><button id="swapMusic" hidden>内置钟声</button></div>
+<input id="audioFile" type="file" hidden accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus">
+<label for="gainSlider">音量<input id="gainSlider" type="range" min="0" max="100" value="65"><output id="gainVal">65%</output></label>
+<label for="pulseSlider">律动强度<input id="pulseSlider" type="range" min="0" max="100" value="72"><output id="pulseVal">72%</output></label>
+<div class="musicNote"><span id="soundNote">音乐在本机播放，可拖入 MP3、M4A 或 WAV。</span><button id="forgetMusic" hidden>移除</button></div>
+</section>
 <button class="round" aria-label="显示工具" id="tools" title="显示工具"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
 <div hidden><span id="cue"></span><div id="stack"></div><span id="total"></span></div>
 <input type="file" id="files" accept="image/*" multiple hidden>
@@ -360,7 +410,7 @@ header .round:hover,#albumBtn:hover,#cam[aria-pressed=true]{background:#53698459
 <div class="guideRow"><svg><use href="#hand"/></svg><div><b>张开手掌，左右转动</b><small>看大图时左右挥手切换照片，握拳放回。</small></div></div>
 <div class="guideRow"><svg><use href="#pinch"/></svg><div><b>食指选照片，捏合放大</b><small>等相框亮起，拇指和食指捏合。看大图时双掌拉开或靠近可缩放。</small></div></div>
 <div class="guideRow"><svg><use href="#flare"/></svg><div><b>竖起大拇指，绽放烟花</b><small>也可以点击树顶星星，或双击夜空。</small></div></div>
-<p>用手指在触屏上滑动或在镜头前伸出食指可牵动星尘。鼠标拖动旋转，点击照片放大。轻触屏幕唤出工具。按 1、2、3 切换银河、圣诞树、爱心，按 T 切换配色，按 R 重播。照片和镜头画面仅在本机处理。</p>
+<p>用手指在触屏上滑动或在镜头前伸出食指可牵动星尘。鼠标拖动旋转，点击照片放大。轻触屏幕唤出工具。按 1、2、3 切换银河、圣诞树、爱心，按 T 切换配色，按 R 重播。点击右上角音符，可导入音乐和调节树灯律动。照片和镜头画面仅在本机处理。</p>
 <button class="gold pill" id="understood">知道了</button>
 </dialog>
 <dialog id="album" class="sheet">
@@ -370,6 +420,7 @@ header .round:hover,#albumBtn:hover,#cam[aria-pressed=true]{background:#53698459
 <button id="choose" class="pill">添加照片</button><button id="examples">挂上示例照片</button>
 <div id="grid"></div>
 <div class="buttons"><button class="pill gold" id="more"><svg><use href="#add"/></svg>添加照片</button><button class="pill" id="save"><svg><use href="#download"/></svg>导出网页</button></div>
+<label id="attachTrack" hidden><input type="checkbox" id="bundleSong"> 导出时包含所选音乐，接收者也能播放</label>
 <small id="info"></small>
 </dialog>
 <dialog id="viewer" aria-label="照片大图">
@@ -454,6 +505,10 @@ let ice=initialTheme(),form=0,sourceForm=-1,phase=reduced?1:0,oldPhotos=[],intro
 let scripted=true,fromTree=0,fxLast=-1,clockTime=0,reach=1,skipIntro=false;
 document.fonts.load('400 52px Noel').catch(()=>{});
 function initialTheme(){return new URLSearchParams(location.search).get('theme')==='ice'||document.documentElement.dataset.ice==='true'}
+// Tree-space azimuth is shared by the needles, light ribbon and every photo hook.
+let treeDrift=0;
+function treeYaw(){return angle+treeDrift}
+function treeRadius(y,silver=ice){return .015+(silver?.341:.367)*y}
 function project(x,y,z){
  let f=focal/max(.02,cam.z-z);return [CX+S*(x-cam.x)*f,CY+S*(.49+(y-cam.y+cam.tilt*z)*f),f]
 }
@@ -504,7 +559,7 @@ function startScene(next,auto=false){
  started=performance.now();modeTime=showtime=0;phase=reduced?1:0;fxLast=-1;opening=false;
  runTime=next===0?(ice?6.65:12.42):next===1?1.16:1.82;
  if(!auto)scripted=false;
- if(next===0){target=0;angle=0;fire.length=0;fireAt=-10;skipIntro=false;nextBurst=tm+(ice?10:17.6)}
+ if(next===0){mountYaw=null;target=0;angle=0;fire.length=0;fireAt=-10;skipIntro=false;nextBurst=tm+(ice?10:17.6)}
  if(form===1)fire.length=0;
  cue()
 }
@@ -639,9 +694,10 @@ function curve(t){
  const z=ice?.441:.378;
  return (.014+z*t)*(ice?1.056:1.044)
 }
+function ribbonAngle(u){return TAU*(ice?4.52:2.67)*u+(ice?.9:1.21)+treeYaw()}
 function helix(u,extra=0){
  let h=1-u,r=curve(h)+extra;
- let a=TAU*(ice?4.52:2.67)*u+(ice?.9:1.21)+angle+.108*tm;
+ let a=ribbonAngle(u);
  return project(r*sin(a),h,r*cos(a))
 }
 function line(g,x0,y0,x1,y1,w,tone,a){
@@ -654,7 +710,7 @@ function line(g,x0,y0,x1,y1,w,tone,a){
 const dust=[],forest=[],rt=seed(60122);
 function bell(){return rt()+rt()+rt()-1.5}
 for(let j=0;j<2100;j++){
- let h=.027+.973*sqrt(rt()),a=rt()*TAU,r=(.015+.367*h)*(.4+.59*sqrt(rt()));
+ let h=.027+.973*sqrt(rt()),a=rt()*TAU,r=treeRadius(h,false)*(.4+.59*sqrt(rt()));
  forest.push([h,r,a,rt()])
 }
 for(let i=0;i<39000;i++){
@@ -678,7 +734,7 @@ for(let i=0;i<39000;i++){
 function emitCloud(){
  const t=showtime,isTree=form===0,isIce=ice&&isTree,approach=skipIntro&&runTime<3;
  let scale=S/640,num=gl?(portrait?23900:39000):5900;
- const axis=angle+tm*.116,sa=sin(axis),ca=cos(axis);
+ const axis=treeYaw(),sa=sin(axis),ca=cos(axis);
  const voyage=isTree&&!ice&&!reduced&&!approach,ytop=cam.y,zoomZ=cam.z;
  const warp=voyage?deep:0,bloom=voyage?ease(9.77,10.32,t):isTree?1:0;
  const pale=voyage?.24+.53*ease(.12,3.8,t)+.32*bloom:1;
@@ -697,7 +753,7 @@ function emitCloud(){
   let intensity=1,size=1,blink=.54+.46*sin(p.phase*13+(1.5+p.l*3.1)*tm),extra=0;
   let a=p.x*ca+p.z*sa,b=p.z*ca-p.x*sa;
   if(ice){
-   let rad=(.015+.341*y)*(.32+.68*p.k);
+   let rad=treeRadius(y,true)*(.32+.68*p.k);
    a=sin(p.a+axis)*rad;b=cos(p.a+axis)*rad
   }
   if(isTree&&!approach){
@@ -775,6 +831,12 @@ function emitCloud(){
   if(isTree&&ice){w*=1.265;v*=.98}else if(isTree){if(!bright)w*=1.56;v*=1.17}else if(toGalaxy){if(!bright)w*=1.61;v*=1.25}else if(cform){w*=bright?1.06:1.91;v*=1.18}
   if(bright){v*=.42+1.04*blink;w*=.57+.6*blink}
   if(hot){w*=2;v*=1.62}
+  if(beatLight.power>.004){
+   const amp=isTree?beatLight.bands[clamp(Math.floor(y*80),0,79)]:beatLight.power*.48;
+   v*=1+amp*(bright?1.26:.53);
+   w*=1+amp*(bright?.52:.136);
+   if(bright&&amp>.56&&p.l>.61)color=ice?PEARL:BUTTER
+  }
   if(f>5)v*=.67;
   emit(xp,yp,w,color,v,hot?1:0);
   if((gl?i%19===0:i%11===0)&&f<7){
@@ -825,9 +887,10 @@ function lightRibbon(){
  c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
  let prev=null;
  for(let j=0;j<=Math.ceil(span);j++){
-  let u=min(j/n,rise),[x,y,f]=helix(u),ahead=rise-u,near=cos(TAU*(ice?4.52:2.67)*u+(ice?.9:1.21)+angle+.108*tm);
+  let u=min(j/n,rise),[x,y,f]=helix(u),ahead=rise-u,near=cos(ribbonAngle(u));
   let fog=(ice?.7:.53)+(ice?.3:.47)*near,flash=gauss(ahead,.049)*head;
-  let a=power*(fog+flash*.62),w=s0*clamp(f,.7,3.8);
+  let pulse=beatLight.bands[Math.floor((1-u)*79)];
+  let a=power*(fog+flash*.62)*(1+pulse*.46),w=s0*clamp(f,.7,3.8)*(1+pulse*.31);
   if(prev&&f<12&&x>-40&&x<W+40&&y>-40&&y<H+40){
    line(c,prev[0],prev[1],x,y,w*(ice?4.1:9.2),icy,a*(ice?.073:.066));
    line(c,prev[0],prev[1],x,y,w*(ice?1.22:1.72),icy,a*(ice?1.12:.67));
@@ -840,7 +903,7 @@ function lightRibbon(){
  for(let j=0;j<count;j++){
   let p=dust[j],u=p.b;
   if(u>rise)continue;
-  let [x,y,f]=helix(u),near=cos(TAU*(ice?4.52:2.67)*u+(ice?.9:1.21)+angle+.108*tm);
+  let [x,y,f]=helix(u),near=cos(ribbonAngle(u));
   if(f>12)continue;
   let scatter=(ice?.005:.015)*(p.v-.5)*(.44+p.m*1.3);
   x+=S*f*scatter*sin(p.phase+.4*tm);
@@ -862,7 +925,8 @@ function topStar(){
  let v=quick?ease(.51,.96,phase):silver?ease(3.15,3.36,t):ease(9.92,10.17,t);
  if(v<.001)return;
  let [x,y,f]=project(0,.006,0),burst=quick?0:gauss(t-(ice?3.48:10.46),ice?.259:.395);
- let size=(.038+.0026*sin(3*tm))*S*(1+.64*burst),k=(.148+.02*sin(tm*2.3))*S;
+ let sparkle=lampLevel*(.46*beatLight.air+.28*beatLight.mid+.47*beatLight.hit);
+ let size=(.038+.0026*sin(3*tm))*S*(1+.64*burst+.167*sparkle),k=(.148+.02*sin(tm*2.3)+.137*sparkle)*S;
  flare(fc,x,y,k+burst*S*.35,ice?BLUE:PEARL,v*(.56+.44*burst),.42+burst*.61);
  if(ice){
   starShape(fc,x,y,size*1.19,v,10,.26,-tm*.19,'#cceaff');starShape(fc,x,y,size,v,6,.35,.54+tm*.29)
@@ -1206,28 +1270,69 @@ async function persist(){
   await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=tx.onabort=no});dbOk=true
  }catch{dbOk=false;toast('浏览器无法保存，请在关闭前从相册导出网页。',5000)}
 }
-function frame(im){
- const ctx=layer(352,404);ctx.fillStyle=grad(ctx,0,404,['#fffbec','#fff4d9','#f3e5c6']);
- ctx.fillRect(0,0,352,404);
- ctx.strokeStyle='#c38c44';ctx.lineWidth=3.5;ctx.strokeRect(2,2,348,400);
- ctx.strokeStyle='#e7c988';ctx.lineWidth=1.5;ctx.strokeRect(9,9,334,386);
+function enamel(c,x,y,u,v,silver){
+ const g=c.createLinearGradient(x,y,u,v);
+ const palette=silver?['#7992ad','#efffff','#c5e8ff','#627f9f','#c4e6fa','#ffffff','#779bbf','#e9f7ff']:
+ ['#936138','#fff9db','#ffd993','#915723','#fad688','#fff9d9','#a26931','#ffeeb5'];
+ [.02,.11,.25,.38,.5,.63,.81,.97].forEach((pos,i)=>g.addColorStop(pos,palette[i]));
+ return g
+}
+function frame(im,silver=false){
+ const ctx=layer(320,336);
+ ctx.imageSmoothingQuality='high';
+ const rect=(d,r,col)=>{
+  ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(d,d,320-2*d,336-2*d,r);ctx.fill()
+ };
+ // Rolled outer lip, brushed second bevel and a recessed inner edge.
+ rect(0,23,silver?'#eaf9ff':'#fff1bf');
+ rect(2,21,enamel(ctx,0,0,266,346,silver));
+ rect(8,15,silver?'#2f4458':'#624025');
+ rect(10,13,enamel(ctx,320,316,-100,30,silver));
+ rect(13,10,'#1a1a1d');rect(16,8,'#131519');
  const sample=samples.indexOf(im.src),right=sample===3||sample===5;
- let a=min(im.width,im.height)*(sample===5?.72:1);
- ctx.drawImage(im,(im.width-a)*(right?1:.5),(im.height-a)*(right?1:.5),a,a,18,19,316,316);
- ctx.strokeStyle='#ad895765';ctx.lineWidth=2;ctx.strokeRect(18,19,316,316);
- ctx.fillStyle='#bf9246';ctx.font='33px Georgia';ctx.textAlign='center';ctx.fillText('✦',176,379);
- path(ctx,[90,368,146,368],'#d2b374',2);path(ctx,[206,368,262,368],'#d2b374',2);
+ const w=min(im.width,im.height*288/304)*(sample===5?.72:1),h=w*304/288;
+ ctx.save();ctx.clip();
+ ctx.drawImage(im,(im.width-w)*(right?1:.5),(im.height-h)*(right?1:.5),w,h,16,16,288,304);
+ const shadow=ctx.createLinearGradient(0,16,0,320);
+ shadow.addColorStop(0,'#110a0982');shadow.addColorStop(.061,'#110a0900');shadow.addColorStop(.94,'#110a0900');shadow.addColorStop(1,'#120e0938');
+ ctx.fillStyle=shadow;ctx.fillRect(16,16,288,304);ctx.restore();
  return ctx.canvas
 }
-const baseSlots=[[.261,-.38,-.134],[.397,.78,.105],[.525,-.94,-.13],[.636,.18,.08],[.785,.94,.147],[.817,-.6,-.103]];
+let mountYaw=null,priorHangerYaw=null;
+function swayHangers(dt){
+ if(form!==0||mountYaw===null||reduced||focus>=0||guide.open||album.open){
+  priorHangerYaw=null;return
+ }
+ const yaw=treeYaw()-mountYaw,step=priorHangerYaw===null?0:yaw-priorHangerYaw;
+ priorHangerYaw=yaw;
+ for(const hook of hangers){
+  // A moving pivot makes the print lag; integrate the damped pendulum in short steps.
+  const a=yaw+hook.a,r=treeRadius(hook.y)*.84-.02;
+  const speed=abs(step)>.78?0:clamp(r*(sin(a)-sin(a-step))/dt,-.64,.64);
+  const omega=9.1+1.2*cos(1.73*hook.id)+.82*(1-hook.y);
+  let v=clamp((hook.v||0)+4.75*(speed-(hook.speed||0)),-2.15,2.15);
+  let theta=hook.swing||0;
+  const n=Math.ceil(dt*100),h=dt/n;
+  for(let i=0;i<n;i++){
+   v-=(omega*omega*sin(theta)+5.05*v)*h;
+   theta+=v*h
+  }
+  hook.swing=clamp(theta,-.195,.195);hook.v=v;hook.speed=speed
+ }
+}
+const baseSlots=[[.285,-.34,-.075],[.416,.765,.062],[.523,-.91,-.079],[.633,.09,.049],[.772,.875,.082],[.83,-.665,-.069]];
+function showHangers(){
+ stopSpin();scripted=false;mountYaw=null;hover=-1;target=angle;
+ if(form!==0||phase<1)finishTree()
+}
 async function layout(){
  const urls=saved.length?saved:samples;
  let next=await Promise.all(urls.map(async src=>{
   const old=pictures.find(p=>p.src===src);
   if(old)return old;
-  let im=await imageOf(src);return {src,ratio:im.width/im.height,card:frame(im)}
+  let im=await imageOf(src);return {src,ratio:im.width/im.height,card:frame(im),silver:frame(im,true)}
  }));
- pictures=next;let n=next.length;hangers=[];visible=[];hover=-1;
+ pictures=next;let n=next.length;hangers=[];visible=[];hover=-1;mountYaw=null;
  if(n<=12){
   let order=n<=3?[3,0,2]:n===4?[0,1,2,3]:n===5?[0,1,2,3,5]:[0,1,2,3,4,5];
   for(let j=0;j<min(n,6);j++){
@@ -1235,13 +1340,18 @@ async function layout(){
    if(n===1){a=0;y=.54}
    if(n===2&&j===0){a=.62;y=.66}
    hangers.push({y,a,t,id:j});
-   hangers.push({y,a:a+Math.PI,t:-t,id:(j+6)%n});
+   // On small albums the opposite face uses the same image. Only one side can face the viewer.
+   if(n<=6||j+6<n)hangers.push({y,a:a+Math.PI,t:-t,id:n<=6?j:j+6});
   }
  }else{
-  let counts=n<=17?[2,4,5,n-11]:[3,4,5,6,n-18],i=0;
-  if(counts.at(-1)<3){counts[counts.length-2]+=counts.pop();counts.length=4}
+  const counts=n<=17?[2,3,4,4]:[3,3,4,4,4];
+  for(let extra=counts.reduce((a,b)=>a+b,0);extra<n;extra++){
+   let row=counts.length-1-((n<=17?extra-13:extra-18)%(counts.length-1));
+   counts[row]++
+  }
+  let i=0;
   counts.forEach((m,row)=>{for(let j=0;j<m;j++){
-   hangers.push({id:i++,y:.245+.601*row/(counts.length-1)+.015*sin(j*4),a:TAU*j/m+(row%2?.52:-.17),t:.13*cos(i*4.71)})
+   hangers.push({id:i++,y:.272+.559*row/(counts.length-1)+.009*sin(j*4),a:TAU*j/m+(row%2?.51:-.16),t:.069*cos(i*4.71)})
   }})
  }
  $('stack').replaceChildren(...urls.slice(0,3).reverse().map(src=>{let im=new Image();im.alt='';im.src=src;return im}));
@@ -1269,23 +1379,118 @@ function photoOrbit(n){
    w=(n<4?.173:n<8?.132:n<13?.105:.084)*(1+.135*sin(a))
   }
   let cardW=w*S;
-  list.push({id:j,x:CX+dx*S,y:CY+S*(dy+.01*sin(tm*.84+j*2)),z,alpha:1,w:cardW,h:cardW*1.148,t:.098*sin(1.2+4*j+tm*.2)})
+  list.push({id:j,x:CX+dx*S,y:CY+S*(dy+.01*sin(tm*.84+j*2)),z,alpha:1,w:cardW,h:cardW*1.05,t:.098*sin(1.2+4*j+tm*.2)})
  }
  return list
+}
+// Project both the print and its gold rim. Rasterize integer columns into one
+// shared surface, so the shadow and fade are applied only once to the whole card.
+const printSurface=layer(256,320);
+function projectPrint(c,im,w,h,bend){
+ if(abs(bend)<.006){put(c,im,0,0,w,h);return}
+ const left=-w*.5/(1-bend),span=w/(1-bend*bend),height=h/(1-abs(bend));
+ const n=min(96,max(12,Math.ceil(span*dpr*.94))),rows=min(318,Math.ceil(height*dpr*1.75));
+ const ctx=printSurface;
+ ctx.clearRect(0,0,2*n+2,rows+2);
+ let last=0;
+ for(let i=0;i<n;i++){
+  // Inverse perspective for x, homogeneous scale for both y edges.
+  const x=2*(left+span*(i+1)/n)/w;
+  const end=i===n-1?im.width:im.width*.5*(1+x/(1-bend*x));
+  const scale=(1-abs(bend))*(1-bend*(x-span/(w*n)));
+  ctx.drawImage(im,last,0,end-last,im.height,1+i*2,1+rows*(1-scale)*.5,2,rows*scale);
+  last=end
+ }
+ c.drawImage(ctx.canvas,1,1,n*2,rows,left,-height*.5,span,height)
+}
+// Rounded bezel and its glass share the same perspective as the print.
+function bezelPath(w,h,b){
+ const shape=new Path2D(),r=.137;
+ const at=(x,y)=>[x*w*.5/(1+b*x),y*h*.5/(1+b*x)];
+ shape.moveTo(...at(-1+r,-1));
+ for(const [x,y,dx,dy] of [[1,-1,0,r],[1,1,-r,0],[-1,1,0,-r],[-1,-1,r,0]]){
+  shape.lineTo(...at(x-dy,y+dx));
+  shape.quadraticCurveTo(...at(x,y),...at(x+dx,y+dy))
+ }
+ shape.closePath();return shape
+}
+function metalBack(c,p,w,h,active){
+ const bend=p.bend||0,tilt=sin(p.turn||0),size=h/1.05;
+ const dx=-size*.073*tilt,dy=size*(.011+.017*(p.y/H-.4)),shape=bezelPath(w,h,bend);
+ c.shadowBlur=(active?15:6)*dpr;c.shadowColor=active?(ice?'#87deff':'#ffbf53'):'#050a11ee';
+ c.shadowOffsetY=(active?0:2.8)*dpr;
+ c.save();c.translate(dx,dy);
+ c.fillStyle=ice?'#28425b':'#4d2c15';c.fill(shape);
+ c.restore();c.shadowBlur=c.shadowOffsetY=0;
+ const roll=c.createLinearGradient(0,-h*.55,0,h*.58);
+ const colors=ice?['#49607f','#ecfaff','#617b96','#1f3553','#6d98b8','#ddfcff','#41587b']:
+ ['#77512e','#ffedbc','#ac7840','#593119','#aa7236','#ffe6a3','#6b3d1e'];
+ [0,.085,.19,.475,.68,.91,1].forEach((u,i)=>roll.addColorStop(u,colors[i]));
+ c.save();c.translate(dx*.83,dy*.74);c.fillStyle=roll;c.fill(shape);c.restore();
+ return shape
+}
+function glass(c,shape,p,w,h,active){
+ const bend=p.bend||0,tilt=sin(p.turn||0);
+ // A broad reflected light and a thin secondary reflection sweep across the glass.
+ const x=w*(-.37+tilt*1.07),y=h*.026;
+ const g=c.createLinearGradient(x-w*.45,y-h*.14,x+w*.45,y+h*.14);
+ for(const [u,a] of [[0,0],[.28,.05],[.44,.18],[.48,.21],[.49,.065],[.55,.02],[.577,.105],[.59,.12],[.6,.02],[1,0]])
+  g.addColorStop(u,'rgba(244,252,255,'+a+')');
+ c.save();c.fillStyle=g;c.fill(shape);
+ const tint=c.createLinearGradient(-w*.5/(1-bend),0,w*.5/(1+bend),0);
+ const shade='rgba(6,12,24,'+(.24*abs(tilt))+')';
+ tint.addColorStop(tilt>0?1:0,shade);tint.addColorStop(.48,'#06112800');
+ c.fillStyle=tint;c.fill(shape);
+ c.lineWidth=active?1.24:max(.44,h*.009);
+ c.strokeStyle=active?(ice?'#e3f8ff':'#ffe6a0'):enamel(c,-w*.5,-h*.4,w*.61,h*.53,ice);
+ if(active){c.shadowBlur=6*dpr;c.shadowColor=c.strokeStyle}
+ c.stroke(shape);c.restore();
+ // A narrow moving catchlight follows the rolled lip rather than the photograph.
+ const u=clamp(-.57+tilt*1.85,-.89,.89),f=1/(1+bend*u);
+ c.save();c.globalAlpha*=.15+.58*gauss(tilt-.08,.28);
+ put(c,glint,w*.5*u*f,-h*.5*f,h*.24);c.restore()
+}
+function drawClasp(c,p,rim,hook){
+ const pin=-p.h*.5-p.link,r=rim*.054;
+ const edge=ice?'#e7faff':'#fff2c4',dark=ice?'#42617b':'#81491e';
+ const col=enamel(c,-r*1.7,pin,r*2.25,hook,ice);
+ c.save();
+ path(c,[0,pin,0,hook-r],dark,max(1.25,r*.62));
+ path(c,[0,pin,0,hook-r],edge,max(.6,r*.3));
+ put(c,ice?iceLight:bulb,0,pin,rim*.38);
+ const pearl=c.createRadialGradient(-r*.32,pin-r*.38,0,0,pin,r);
+ pearl.addColorStop(0,'white');pearl.addColorStop(.37,edge);pearl.addColorStop(.7,ice?'#a9dfff':'#fdc25f');pearl.addColorStop(1,dark);
+ c.fillStyle=pearl;c.beginPath();c.arc(0,pin,r*.96,0,TAU);c.fill();
+ c.lineWidth=max(.75,r*.41);c.strokeStyle=col;
+ c.beginPath();c.ellipse(0,hook-r*1.16,r*(1-.4*abs(sin(p.turn))),r*1.25,0,0,TAU);c.stroke();
+ c.fillStyle=enamel(c,-r*1.6,hook,r*1.54,hook,ice);
+ c.beginPath();c.roundRect(-1.5*r,hook-.52*r,3*r,r*1.1,r*.28);c.fill();
+ c.restore()
 }
 function drawPictures(){
  const c=fc;let n=pictures.length,list=form===0?[]:photoOrbit(n);
  const reveal=(saved.length||paintPhotos)?reduced?1:form===0?skipIntro&&runTime<3?ease(.71,1,phase):ice?ease(4.96,5.84,showtime):ease(11.79,12.61,showtime):ease(.34,1,phase):0;
  if(!reveal){visible=[];return}
- if(form===0)
- for(let slot of hangers){
-  let {y,a,t,id}=slot;a+=angle;
-  let r=.046+y*.405,z=r*cos(a);if(cos(a)<-.14)continue;
-  let [x,py,f]=project(sin(a)*r,y,z);
-  let w=S*(n>17?.097:n>12?.113:n<4?.16:.13)*f*(.88+.12*cos(a));
-  list.push({id,x,y:py,w,h:w*1.148,t:t+.019*sin(tm*1.18+id*1.9),z,alpha:clamp((cos(a)+.14)/.33)})
- }
- for(let p of list){p.alpha*=reveal;p.y-=S*(1-reveal)*.053}
+ if(form===0){
+  // Attach each hook inside its layer of the tapered particle cloud.
+  if(mountYaw===null){mountYaw=treeYaw();priorHangerYaw=0}
+  const yaw=treeYaw()-mountYaw,base=n>17?.044:n>12?.048:n>6?.052:.056;
+  for(const slot of hangers){
+   const a=slot.a+yaw,front=cos(a);
+   if(front<=.025)continue;
+   const size=base*clamp(.872+.213*slot.y,.91,1.04);
+   const level=slot.y-.744*size,r=treeRadius(level)*.854-size*.28,z=r*front;
+   const [hx,hy,f]=project(r*sin(a),level,z);
+   // Allow the hanging print to turn slightly towards the viewer.
+   const swing=reduced?0:slot.swing||0,side=sin(a);
+   const turn=Math.atan2(side,front)*(.64+.24*(1-front))-.31*swing,tilt=sin(turn);
+   const unit=S*size*f*(.88+.12*front),h=unit*1.05,bend=.2*tilt;
+   const w=unit*max(.09,cos(turn)-(hx-CX)/(S*focal)*tilt);
+   const t=.47*slot.t+.017*side+swing,link=.24*unit,offset=h*.5+link;
+   list.push({id:slot.id,x:hx-offset*sin(t),y:hy+offset*cos(t),w,h,t,z,link,turn,bend,
+    alpha:reveal*ease(.025,.454,front)})
+  }
+ }else for(let p of list){p.alpha*=reveal;p.y-=S*(1-reveal)*.053}
  list.sort((a,b)=>b.z-a.z);
  visible=[];
  for(let p of list)if(!visible.some(q=>q.id===p.id||abs(q.x-p.x)<.91*p.w&&abs(q.y-p.y)<p.h*.89))visible.push(p);
@@ -1299,44 +1504,30 @@ function drawPictures(){
    p.x=CX+S*(cos(theta)*a-sin(theta)*b*.83);
    p.y=CY+S*(.48+sin(theta)*a*.82+cos(theta)*b);
    p.t=lerp(old?.t||0,p.t,u)+r*(p.id%2?.37:-.35);
-   p.w=lerp((old?.ow||.025)*S,p.w,u)*(1-r*.62);p.h=p.w*1.148;
+   p.w=lerp((old?.ow||.025)*S,p.w,u)*(1-r*.62);p.h=lerp(old?.h||.026*S,p.h,u)*(1-r*.62);
+   p.bend=lerp(old?.bend||0,p.bend||0,u);
    p.alpha=lerp(old?.alpha||0,p.alpha,u)*(1-r*.59)
   }
  }
- if(intro)for(const p of visible)p.alpha*=.86;
+ if(intro&&form!==0)for(const p of visible)p.alpha*=.86;
  for(let p of visible){
   let {id,x,y,w,h,t,alpha}=p,active=hover===id&&focus<0;
-  let k=active?1.12:1;
+  let k=active?(form===0?1.075:1.12):1;
   c.save();c.translate(x,y);c.rotate(t);c.globalAlpha=alpha;
-  let hook=-h*k*.5;
-  if(form===0&&phase>.73){
-   c.globalAlpha*=smooth((phase-.73)*4);path(c,[0,hook-w*.36,0,hook+w*.04],'#ffe19b',max(.7,S*.0014));put(c,bulb,0,hook-w*.36,w*.42);c.globalAlpha=alpha
-  }
-  c.shadowBlur=active?22:10;c.shadowColor=active?'#ffd463':'#030d0ed1';c.shadowOffsetY=active?0:4;
-  put(c,pictures[id].card,0,0,w*k,h*k);c.shadowBlur=0;c.shadowOffsetY=0;
-  if(active){c.lineWidth=2;c.strokeStyle='#ffdf77';c.strokeRect(-w*k/2-2,-h*k/2-2,w*k+4,h*k+4)}
-  c.translate(0,hook);c.rotate(.04-t*.3);
-  c.fillStyle='#57341288';c.fillRect(-w*.045+1,-w*.115+2,w*.09,w*.205);
-  c.fillStyle=grad(c,-w*.12,w*.21,['#c08736','#ffe69e','#aa6826','#eebb67']);c.fillRect(-w*.045,-w*.115,w*.09,w*.205);
-  c.fillStyle='#854518';c.fillRect(-w*.05,-w*.038,w*.1,max(1,w*.018));
-  if(w>22){
-   c.scale(w/100,w/100);
-   for(let direction of [-1,1]){
-    c.save();c.scale(direction,1);
-    path(c,[0,-8,6,-16,13,-14,15,-9,11,-6],'#ac1730');
-    path(c,[0,-8,5,-5,12,4,7,2,5,5],'#981025');
-    path(c,[0,-8,9,-13,11,-10],'#ef4550');c.restore()
-   }
-   put(c,bulb,0,-8,12)
-  }
+  const hook=-h*k*.5,rim=h/1.05;
+  const shape=metalBack(c,p,w*k,h*k,active);
+  projectPrint(c,ice?pictures[id].silver:pictures[id].card,w*k,h*k,p.bend||0);
+  glass(c,shape,p,w*k,h*k,active);
+  if(form===0)drawClasp(c,p,rim,hook);
   c.restore()
  }
 }
 function hit(x,y,margin=1){
  let sel=-1,best=Infinity;
  for(let p of visible){
-  const dx=x-p.x,dy=y-p.y,ux=abs(dx*cos(p.t)+dy*sin(p.t)),uy=abs(dy*cos(p.t)-dx*sin(p.t)),d=hypot(dx,dy);
-  if(p.alpha>.24&&d<best&&ux<max(21,p.w*.54)*margin&&uy<max(21,p.h*.54)*margin){best=d;sel=p.id}
+  const dx=x-p.x,dy=y-p.y,ux=dx*cos(p.t)+dy*sin(p.t),uy=abs(dy*cos(p.t)-dx*sin(p.t)),d=hypot(dx,dy);
+  const scale=clamp(1-2*(p.bend||0)*ux/p.w,.8,1.25);
+  if(p.alpha>.24&&d<best&&abs(ux)<max(21,p.w*.54*scale)*margin&&uy<max(21,p.h*.54*scale)*margin){best=d;sel=p.id}
  }
  return sel
 }
@@ -1381,9 +1572,9 @@ async function addFiles(files){
    try{extra.push(await shrink(file))}catch{skipped++}
   }
   if(extra.length){
-   saved=[...extra,...saved];intro=false;stopSpin();target=Math.round(angle/TAU)*TAU;await persist();await layout();
+   saved=[...extra,...saved];intro=false;await persist();await layout();
    if(album.open)album.close();
-   paintPhotos=false;scripted=false;if(form===0&&phase<1)finishTree();
+   paintPhotos=false;showHangers();
    if(dbOk)toast('已挂上 '+extra.length+' 张照片'+(skipped?'，另有 '+skipped+' 张无法读取':files.length>extra.length?'，相册已满':''))
    else toast('当前浏览器无法保存，请从相册导出网页。',5000)
   }else toast('无法读取，请选择 40 MB 以内的 JPG、PNG 或 WebP 图片。')
@@ -1408,7 +1599,7 @@ function sizePhoto(){
 }
 function fly(back=false,change=0){
  const p=visible.find(q=>q.id===focus),rect=paper.getBoundingClientRect(),dx=(p?p.x:CX)-rect.x-rect.width/2,dy=(p?p.y:CY+S*.46)-rect.y-rect.height/2;
- let keyframes=[{opacity:.1,transform:change?'translateX('+change*52+'px) scale(.95)':'translate('+dx+'px,'+dy+'px) rotate('+(p?.t||0)+'rad) scale('+(p?.w||40)/rect.width+')'},{opacity:1,transform:'translateY(-1vh)'}];
+ let keyframes=[{opacity:.1,transform:change?'translateX('+change*52+'px) scale(.95)':'translate('+dx+'px,'+dy+'px) rotate('+(p?.t||0)+'rad) scale('+(p?p.h/1.05:40)/rect.width+') perspective('+rect.width*2.5+'px) rotateY('+(p?.turn||0)+'rad)'},{opacity:1,transform:'translateY(-1vh)'}];
  return paper.animate(back?keyframes.reverse():keyframes,{duration:reduced?0:back||change?240:470,easing:back?'ease-in':'cubic-bezier(.21,.84,.21,1)'})
 }
 function openPhoto(i,change=0){
@@ -1435,7 +1626,13 @@ async function saveFile(){
   toast('资源已备好，再点一次「导出网页」选择保存位置。');return
  }
  // Rebuild from the pristine page so no camera, temporary UI or other albums enter the export.
- let data=JSON.stringify({ice,examples:paintPhotos&&!saved.length,id:Date.now().toString(36)+Math.random().toString(36).slice(2),images:saved});
+ let audio;
+ if($('bundleSong').checked&&activeSong){
+  try{$('save').disabled=true;audio=await portableTune()}
+  catch{toast('未能读取音乐，请重试或取消包含音乐。');return}
+  finally{$('save').disabled=false}
+ }
+ let data=JSON.stringify({ice,examples:paintPhotos&&!saved.length,id:Date.now().toString(36)+Math.random().toString(36).slice(2),images:saved,audio}).replaceAll('<','\\u003c');
  let file=new Blob(['<!DOCTYPE html>\n',cleanPage.replace(/<script id="seed" type="application\/json">[\s\S]*?<\/script>/,()=>'<script id="seed" type="application/json">'+data+'<\/script>')],{type:'text/html;charset=utf-8'});
  const name='星愿-圣诞相册.html';
  if(typeof window.showSaveFilePicker==='function'){
@@ -1648,13 +1845,263 @@ function gesture(h,now){
  hover=candidate;cursor.classList.toggle('aimed',hover>=0);actionLabel(hover>=0?'捏合放大照片':'食指指向照片')
 }
 
+// The melody and the local media element use the same analyser, upstream of the volume knob.
+const player=new Audio(),musicPanel=$('musicPanel'),meters=Array.from($('levels').children);
+const beatLight={bass:0,air:0,mid:0,hit:0,age:5,power:0,bands:new Float32Array(80)};
+let ac,master,analyser,track,toneGain,mediaNode,fft,sound=false,activeSong=false,song=null,objectUrl='',musicSession=0,songRevision=0,storeMusic,localOK=true;
+let lampLevel=reduced?0:.72,drumAvg=.014,midAvg=.014,airAvg=.012,lastBass=0,lastMid=0,lastAir=0,onsetAvg=.025,plateau=0;
+player.loop=true;player.preload='auto';
+const noteList=[67,69,67,64,0,0,67,69,67,64,0,0,74,74,71,71,0,0,72,72,67,67,0,0,69,69,72,71,69,67,69,67,64,64,0,0,69,69,72,71,69,67,69,67,64,64,0,0,74,74,77,74,71,72,76,0,0,0,0,0,72,67,64,67,65,62,60,0,0,0,0,0];
+function ensureSound(){
+ if(ac)return;
+ ac=new AudioContext();master=ac.createGain();master.gain.value=+$('gainSlider').value/100;
+ analyser=ac.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.27;
+ fft=new Float32Array(analyser.frequencyBinCount);
+ mediaNode=ac.createMediaElementSource(player);mediaNode.connect(analyser);
+ analyser.connect(master);master.connect(ac.destination)
+}
+function carol(){
+ let beat=0;
+ toneGain=ac.createGain();toneGain.gain.value=.195;toneGain.connect(analyser);
+ function note(m,v,duration){
+  const t=ac.currentTime;
+  for(let [h,a] of [[1,1],[2,.23],[3.01,.09],[4.02,.06]]){
+   const o=ac.createOscillator(),g=ac.createGain();
+   o.frequency.value=440*2**((m-69)/12)*h;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.013);g.gain.exponentialRampToValueAtTime(.0001,t+duration/sqrt(h));
+   o.connect(g);g.connect(toneGain);o.start(t);o.stop(t+duration+.05)
+  }
+ }
+ function nextNote(){
+  if(noteList[beat])note(noteList[beat]+12,.53,2.2);
+  if(beat%3===0)note([48,48,43,48,41,48,41,48,43,48,43,48][Math.floor(beat/6)]+(beat%6?7:0),.52,3.4);
+  beat=(beat+1)%noteList.length
+ }
+ nextNote();track=setInterval(nextNote,425)
+}
+function clockLabel(v){
+ v=Number.isFinite(v)?Math.floor(v):0;
+ return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')
+}
+function progressMusic(){
+ if(!activeSong)return;
+ const d=player.duration||0;
+ if(Number.isFinite(d)&&d>0){$('timeSeek').max=d;$('timeSeek').value=player.currentTime}
+ $('played').textContent=clockLabel(player.currentTime);$('duration').textContent=clockLabel(d)
+}
+function refreshMusic(){
+ const b=$('soundBtn');b.setAttribute('aria-pressed',String(sound));
+ $('playMusic').setAttribute('aria-label',sound?'暂停':'播放');
+ $('playPath').setAttribute('d',sound?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4 20 12 7 20Z');
+ $('trackTitle').textContent=activeSong?song.title:'平安夜';
+ $('trackTitle').title=$('trackTitle').textContent;
+ $('musicState').textContent=(activeSong?'本地音乐':'内置钟声')+' · '+(sound?'循环播放中':'点击播放');
+ $('timeBar').hidden=!activeSong;
+ $('swapMusic').hidden=$('forgetMusic').hidden=!song;
+ $('swapMusic').textContent=activeSong?'内置钟声':'我的音乐';
+ $('soundNote').textContent=!song?'音乐在本机播放，可拖入 MP3、M4A 或 WAV。':localOK?'音乐仅在本机播放，可在相册中选择随网页导出。':'当前浏览器无法保存，下次打开时需重新导入。';
+ $('attachTrack').hidden=!activeSong;
+ if(!activeSong)$('bundleSong').checked=false;
+ progressMusic()
+}
+function stopMusic(){
+ ++musicSession;clearInterval(track);player.pause();
+ if(toneGain){
+  let bus=toneGain;bus.gain.setTargetAtTime(0,ac.currentTime,.041);
+  setTimeout(()=>bus.disconnect(),330);toneGain=null
+ }
+ sound=false;refreshMusic()
+}
+async function playMusic(){
+ const token=++musicSession;
+ try{
+  ensureSound();
+  const resumed=ac.resume(),playing=activeSong?player.play():null;
+  await Promise.all([resumed,playing]);
+  if(token!==musicSession)return;
+  if(!activeSong)carol();
+  sound=true;refreshMusic()
+ }catch(e){
+  if(token!==musicSession)return;
+  stopMusic();toast(e.name==='NotAllowedError'?'请点播放键开始播放。':'无法播放，请换用浏览器支持的音频文件。')
+ }
+}
+function music(){if(sound)stopMusic();else return playMusic()}
+function setPanel(open){
+ musicPanel.hidden=!open;$('soundBtn').setAttribute('aria-expanded',String(open));wake()
+}
+function songDB(){
+ if(!storeMusic)storeMusic=new Promise((resolve,reject)=>{
+  const r=indexedDB.open('fir-local-audio',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('tracks');
+  r.onsuccess=()=>resolve(r.result);r.onerror=r.onblocked=reject
+ });
+ return storeMusic
+}
+async function rememberTune(){
+ const data=song?{song,activeSong}:null,revision=songRevision;
+ try{
+  const db=await songDB();
+  if(revision!==songRevision)return;
+  await new Promise((ok,fail)=>{
+   const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put(data,initial.id);
+   tx.oncomplete=ok;tx.onerror=tx.onabort=fail
+  });
+  localOK=true
+ }catch{localOK=false}
+ if(revision===songRevision)refreshMusic()
+}
+function selectTune(s,active){
+ stopMusic();song=s;activeSong=!!(s&&active);$('bundleSong').checked=false;
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=''}
+ player.removeAttribute('src');
+ if(activeSong){
+  if(song.file)objectUrl=URL.createObjectURL(song.file);
+  player.src=objectUrl||song.data
+ }
+ player.load();refreshMusic()
+}
+async function restoreTune(){
+ let record;
+ try{
+  const db=await songDB();
+  record=await new Promise((ok,fail)=>{
+   let r=db.transaction('tracks').objectStore('tracks').get(initial.id);
+   r.onsuccess=()=>ok(r.result);r.onerror=fail
+  })
+ }catch{localOK=false}
+ if(songRevision||sound)return;
+ if(record?.song)selectTune(record.song,record.activeSong);
+ else if(record===undefined&&initial.audio?.data?.startsWith('data:audio/'))selectTune(initial.audio,true)
+}
+const isSong=file=>/^audio\//.test(file.type)||/\.(mp3|wav|m4a|aac|flac|ogg|opus)$/i.test(file.name);
+async function importSong(file){
+ if(!file)return;
+ if(!file.size||!isSong(file))return toast('请选择有效的音频文件，例如 MP3、M4A 或 WAV。');
+ const key=++songRevision;
+ const probe=new Audio(),url=URL.createObjectURL(file);
+ try{
+  ensureSound();ac.resume().catch(()=>{});
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(reject,16000);
+   probe.preload='auto';
+   probe.onloadeddata=()=>{clearTimeout(timer);resolve()};
+   probe.onerror=()=>{clearTimeout(timer);reject()};
+   probe.src=url;probe.load()
+  });
+  if(key!==songRevision)return;
+  selectTune({title:file.name.replace(/\.[^.]+$/,'')||'我的音乐',file},true);
+  playMusic();rememberTune();wake()
+ }catch{if(key===songRevision)toast('无法解码这首歌，请尝试 MP3、WAV 或其他受支持的音频。')}
+ finally{probe.removeAttribute('src');probe.load();URL.revokeObjectURL(url)}
+}
+async function portableTune(){
+ if(!activeSong||!song||!$('bundleSong').checked)return undefined;
+ const chosen=song;
+ if(chosen.data)return chosen;
+ let data=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;
+  reader.readAsDataURL(chosen.file)
+ });
+ const mime=/^audio\/[a-z0-9.+-]+$/i.test(chosen.file.type)?chosen.file.type:'audio/mpeg';
+ return {title:chosen.title,data:'data:'+mime+';base64,'+data.slice(data.indexOf(',')+1)}
+}
+function bindMusic(){
+ $('soundBtn').onclick=()=>setPanel(musicPanel.hidden);
+ $('playMusic').onclick=music;$('hideMusic').onclick=()=>setPanel(false);
+ $('importMusic').onclick=()=>$('audioFile').click();
+ $('audioFile').onchange=e=>{importSong(e.target.files[0]);e.target.value=''};
+ $('swapMusic').onclick=()=>{songRevision++;selectTune(song,!activeSong);playMusic();rememberTune()};
+ $('forgetMusic').onclick=()=>{
+  if(!confirm('从本页移除导入的音乐？设备上的原文件会保留。'))return;
+  songRevision++;selectTune(null,false);rememberTune()
+ };
+ player.ontimeupdate=player.ondurationchange=progressMusic;
+ player.onpause=()=>{if(activeSong&&sound&&player.paused){sound=false;refreshMusic()}};
+ $('timeSeek').oninput=e=>{if(Number.isFinite(player.duration))player.currentTime=+e.target.value};
+ $('gainSlider').oninput=e=>{
+  const v=+e.target.value;$('gainVal').textContent=v+'%';
+  if(master)master.gain.setTargetAtTime(v/100,ac.currentTime,.026)
+ };
+ $('pulseSlider').value=Math.round(lampLevel*100);$('pulseVal').textContent=$('pulseSlider').value+'%';
+ $('pulseSlider').oninput=e=>{lampLevel=+e.target.value/100;$('pulseVal').textContent=e.target.value+'%'};
+ document.addEventListener('pointerdown',e=>{
+  if(!musicPanel.hidden&&!musicPanel.contains(e.target)&&!$('soundBtn').contains(e.target))setPanel(false)
+ },true);
+ refreshMusic();restoreTune()
+}
+
+// FFT amplitudes are compressed per band so quiet acoustic tracks and loud masters both work.
+function bandEnergy(lo,hi){
+ const step=ac.sampleRate/analyser.fftSize;
+ const begin=max(1,Math.ceil(lo/step)),end=min(fft.length,Math.ceil(hi/step));
+ let sum=0;
+ for(let i=begin;i<end;i++)if(fft[i]>-87)sum+=10**(.1*fft[i]);
+ return sqrt(sum)
+}
+function musicFrame(dt){
+ const r=beatLight;
+ let bass=0,mid=0,air=0,accent=0;
+ r.age+=dt;
+ if(sound&&analyser&&ac.state==='running'){
+  analyser.getFloatFrequencyData(fft);
+  bass=bandEnergy(35,205);mid=bandEnergy(205,2150);air=bandEnergy(2150,11400);
+  const fall=1-Math.exp(-dt*1.13);
+  drumAvg+=fall*(bass-drumAvg);midAvg+=fall*(mid-midAvg);airAvg+=fall*(air-airAvg);
+  const change=(max(0,bass-lastBass)*1.63+max(0,mid-lastMid)+max(0,air-lastAir)*1.09)/(.015+drumAvg+midAvg+.55*airAvg);
+  onsetAvg=lerp(onsetAvg,min(1,change),1-Math.exp(-dt*2.48));
+  if(change>max(.07,onsetAvg*1.43)&&r.age>.29&&bass+mid+air>.0025){
+   accent=clamp(.36+.69*change);r.age=0;plateau=accent
+  }
+  lastBass=bass;lastMid=mid;lastAir=air;
+  bass=clamp(bass/(.008+1.53*drumAvg));mid=clamp(mid/(.009+1.66*midAvg));air=clamp(air/(.002+1.62*airAvg))
+ }else{
+  lastBass=lastMid=lastAir=0;plateau=0
+ }
+ const env=(a,b)=>lerp(a,b,1-Math.exp(-dt*(a<b?24:6.2)));
+ r.bass=env(r.bass,bass);r.mid=env(r.mid,mid);r.air=env(r.air,air);
+ r.hit=max(accent,r.hit*Math.exp(-dt*5.45));
+ const mix=lampLevel;
+ r.power=mix*clamp(.48*r.bass+.34*r.mid+.26*r.air+.49*r.hit);
+ // A softly edged wave travels from the lowest branches towards the star on each onset.
+ for(let i=0;i<r.bands.length;i++){
+  const y=i/(r.bands.length-1);
+  const voice=r.bass*y*y+r.air*(1-y)*(1-y)+2*r.mid*y*(1-y);
+  const wave=plateau*gauss(y-(1.05-r.age*1.99),.178)*(1-ease(.48,.71,r.age));
+  r.bands[i]=mix*clamp(.72*voice+.41*r.hit+.63*wave,0,1.28)
+ }
+ if(!musicPanel.hidden){
+  const bars=[r.bass,.62*r.bass+.38*r.mid,max(r.mid,r.hit),.54*r.air+.46*r.mid,r.air];
+  for(let j=0;j<5;j++)meters[j].style.transform='scaleY('+(.14+.84*bars[j])+')'
+ }
+}
+function lightBeat(){
+ const r=beatLight;
+ if(form!==0||r.power<.008||phase<.83||!lampLevel)return;
+ const v=ease(.83,.99,phase);
+ c.save();c.globalCompositeOperation='lighter';
+ c.globalAlpha=v*clamp((.24*r.bass+.17*r.hit)*lampLevel);
+ put(c,softPoint(ice?BLUE:GOLD),CX,F,S*.995,S*.316);
+ c.restore();
+ for(let i=0;i<36;i++){
+  const u=(i+.5)/36,h=1-u,level=r.bands[min(79,Math.floor(h*80))];
+  const [x,y,f]=helix(u);
+  const near=.56+.44*cos(ribbonAngle(u));
+  const scale=v*near*level*(.76+.24*sin(tm*3+i*13.91));
+  if(scale<.015)continue;
+  const img=ice?AQUA:BUTTER;
+  emit(x,y,S*f*(.031+.047*scale),img,scale*1.2,1);
+  emit(x,y,S*f*(.065+.126*scale),img,scale*.29)
+ }
+}
+
 let lastTap=-1000,lastX=0,lastY=0,cleanPage,prevTime=0,lastAct=0,drag=null,vel=0;
 function stopSpin(){spin=false;vel=0;$('spin').setAttribute('aria-pressed','false');lastAct=performance.now()}
 let sleepyTimer;
 function wake(){
  document.body.classList.remove('sleeping');clearTimeout(sleepyTimer);
  if(!reduced)sleepyTimer=setTimeout(()=>{
-  if(document.querySelector('dialog[open],nav:hover,header :focus-visible')||starting){wake();return}
+  if(document.querySelector('dialog[open],nav:hover,header :focus-visible')||starting||!musicPanel.hidden){wake();return}
   document.body.classList.add('sleeping')
  },3900)
 }
@@ -1663,14 +2110,16 @@ function tick(now){
  if(now-prevTime<(focus>=0||guide.open||album.open?82:reduced&&!spin&&!drag&&abs(target-angle)<.0001?68:15)){requestAnimationFrame(tick);return}
  if(prevTime&&(focus>=0||guide.open||album.open)&&started!==null)started+=now-prevTime;
  prevTime=now;if(!reduced)tm+=dt;
- advanceSky(now);
+ advanceSky(now);musicFrame(dt);
  if(focus<0&&!guide.open&&!album.open){
+  if(!reduced&&hover<0&&!drag)treeDrift+=dt*.116;
   if(spin&&hover<0)target+=dt*.245;
   if(!drag){target+=vel*dt;vel*=Math.exp(-5.8*dt)}
   angle=lerp(angle,target,1-Math.exp(-14*dt))
  }
+ swayHangers(dt);
  c.clearRect(0,0,W,H);fc.clearRect(0,0,W,H);
- snowfall();beginPoints();skyDust();floorShine();galacticLights();emitCloud();starTunnel();lightRibbon();prologue();playBursts();flow(dt);
+ snowfall();beginPoints();skyDust();floorShine();galacticLights();emitCloud();starTunnel();lightRibbon();lightBeat();prologue();playBursts();flow(dt);
  flush();topStar();inscription();drawPictures();requestAnimationFrame(tick)
 }
 function onScene(){
@@ -1681,7 +2130,7 @@ function onScene(){
  for(const [id,fn] of Object.entries({again:replay,skip:finishTree,galaxies:()=>morph(1),lovers:()=>morph(2),burstBtn:()=>salute()})){
   $(id).onclick=()=>{guide.close();fn()}
  }
- $('examples').onclick=()=>{paintPhotos=!paintPhotos;scripted=false;renderAlbum();album.close();if(form===0&&phase<1)finishTree()};
+ $('examples').onclick=()=>{paintPhotos=!paintPhotos;scripted=false;renderAlbum();album.close();if(paintPhotos)showHangers()};
 
  cue();
  scene.onpointerdown=e=>{
@@ -1742,6 +2191,8 @@ function onScene(){
  crop.onpointercancel=()=>{pointers.clear();multi=false};
  crop.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0017),1,4);transformPhoto()};
  window.onkeydown=e=>{
+  if(e.key==='Escape'&&!musicPanel.hidden){setPanel(false);return}
+  if(e.target.matches('input[type=range]'))return;
   if(e.key==='Escape'&&viewer.open){e.preventDefault();closePhoto();return}
   if(guide.open||album.open)return;
   if(focus<0&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
@@ -1768,7 +2219,12 @@ function onScene(){
  }
  $('choose').onclick=$('more').onclick=()=>$('files').click();
  $('files').onchange=e=>{addFiles(Array.from(e.target.files));e.target.value=''};
- window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();if(focus<0&&!guide.open)addFiles(Array.from(e.dataTransfer.files))};
+ window.ondragover=e=>e.preventDefault();window.ondrop=e=>{
+  e.preventDefault();if(focus>=0||guide.open)return;
+  const files=Array.from(e.dataTransfer.files),audio=files.find(isSong),images=files.filter(f=>!isSong(f));
+  if(audio){if(album.open)album.close();setPanel(true);importSong(audio)}
+  if(images.length)addFiles(images)
+ };
  $('albumBtn').onclick=()=>{if(loadReady)album.showModal()};
  $('save').onclick=saveFile;
  $('helpBtn').onclick=()=>guide.showModal();$('understood').onclick=()=>guide.close();
@@ -1783,33 +2239,10 @@ function onScene(){
  };
  document.onfullscreenchange=()=>{fs.title=document.fullscreenElement?'退出全屏':'全屏';fs.setAttribute('aria-label',fs.title)};
  if(!document.fullscreenEnabled)fs.hidden=true;
- $('soundBtn').onclick=music;
+ bindMusic();
  $('cam').onclick=toggleCam;$('monitor').querySelector('.stop').onclick=stopCam;
  window.addEventListener('resize',resize);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream||starting)stopCam();if(sound)music()}})
-}
-let ac,sound=false,track,toneGain;
-async function music(){
- try{
-  ac??=new AudioContext();
-  if(!sound){
-   await ac.resume();let beat=0;const notes=[67,69,67,64,0,0,67,69,67,64,0,0,74,74,71,71,0,0,72,72,67,67,0,0,69,69,72,71,69,67,69,67,64,64,0,0,69,69,72,71,69,67,69,67,64,64,0,0,74,74,77,74,71,72,76,0,0,0,0,0,72,67,64,67,65,62,60,0,0,0,0,0];
-   toneGain=ac.createGain();toneGain.gain.value=.16;toneGain.connect(ac.destination);
-   const play=(m,v,duration)=>{
-    let t=ac.currentTime;
-    for(let [h,a] of [[1,1],[2,.23],[3.01,.09],[4.02,.06]]){
-     let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440*2**((m-69)/12)*h;
-     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.013);g.gain.exponentialRampToValueAtTime(.0001,t+duration/sqrt(h));
-     o.connect(g);g.connect(toneGain);o.start(t);o.stop(t+duration+.05)
-    }
-   };
-   const bell=()=>{if(notes[beat])play(notes[beat]+12,.53,2.2);
-    if(beat%3===0)play([48,48,43,48,41,48,41,48,43,48,43,48][~~(beat/6)]+(beat%6?7:0),.52,3.4);
-    beat=(beat+1)%notes.length
-   };bell();track=setInterval(bell,425);sound=true
-  }else{clearInterval(track);toneGain.gain.setTargetAtTime(0,ac.currentTime,.065);sound=false}
-  const btn=$('soundBtn');btn.setAttribute('aria-pressed',String(sound));btn.title=sound?'暂停音乐':'播放音乐';btn.setAttribute('aria-label',btn.title)
- }catch{toast('当前浏览器无法播放音乐。')}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream||starting)stopCam();stopMusic()}})
 }
 const frostPack=null;
 const original=document.documentElement.cloneNode(true);
