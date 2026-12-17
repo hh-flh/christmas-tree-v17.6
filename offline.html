@@ -374,7 +374,7 @@ header #soundBtn[aria-expanded=true],header #soundBtn[aria-pressed=true]{color:#
 <button class="round" id="theme" aria-pressed="false" title="切换配色"><i></i><span id="themeLabel">极光金</span></button>
 <button class="round" id="cam" aria-pressed="false" title="开启手势"><svg><use href="#hand"/></svg><span>开启手势</span></button>
 <button id="albumBtn" class="round" aria-label="照片相册" title="相册与照片导出"><svg><use href="#add"/></svg><span id="albumLabel">照片</span></button>
-<button id="soundBtn" class="round" title="音乐与灯光" aria-label="音乐与灯光" aria-expanded="false" aria-controls="musicPanel" aria-pressed="false"><svg><use href="#sound"/></svg><span>音乐</span></button>
+<button id="soundBtn" class="round" title="导入音乐、播放和调节树灯律动" aria-label="音乐与灯光" aria-expanded="false" aria-controls="musicPanel" aria-pressed="false"><svg><use href="#sound"/></svg><span>音乐</span></button>
 <button id="screenBtn" class="round" title="全屏" aria-label="全屏"><svg><use href="#full"/></svg></button>
 <button id="helpBtn" class="round" title="操作指南" aria-label="操作指南"><svg><use href="#question"/></svg></button>
 </nav>
@@ -580,7 +580,7 @@ function advanceSky(now){
  if(started===null){started=now;runTime=ice?6.65:12.42;scripted=!ice&&!reduced;cue()}
  const t=max(0,(now-started)/1000);clockTime=now;
  phase=reduced?1:clamp(t/runTime);modeTime=reduced?15:t;showtime=modeTime;
- if(saved.length||paintPhotos||stream||starting)scripted=false;
+ if(saved.length||paintPhotos||stream||starting||sound)scripted=false;
  if(scripted&&form===0&&t>16.12){startScene(1,true);return advanceSky(performance.now())}
  if(scripted&&form===1&&t>6.52){startScene(0,true);sourceForm=1;scripted=false;skipIntro=true;runTime=2.35;return advanceSky(performance.now())}
  if(skipIntro&&runTime<3)showtime=modeTime+10.07;
@@ -831,10 +831,12 @@ function emitCloud(){
   if(isTree&&ice){w*=1.265;v*=.98}else if(isTree){if(!bright)w*=1.56;v*=1.17}else if(toGalaxy){if(!bright)w*=1.61;v*=1.25}else if(cform){w*=bright?1.06:1.91;v*=1.18}
   if(bright){v*=.42+1.04*blink;w*=.57+.6*blink}
   if(hot){w*=2;v*=1.62}
+  // Lower the bed of tree lights between beats to keep the individual sparks distinct.
+  if(isTree&&lampLevel&&beatLight.bed>.001)v*=1-beatLight.bed*lampLevel*(bright?.39:.28);
   if(beatLight.power>.004){
    const amp=isTree?beatLight.bands[clamp(Math.floor(y*80),0,79)]:beatLight.power*.48;
-   v*=1+amp*(bright?1.26:.53);
-   w*=1+amp*(bright?.52:.136);
+   v*=1+amp*(bright?1.48:.72);
+   w*=1+amp*(bright?.54:.158);
    if(bright&&amp>.56&&p.l>.61)color=ice?PEARL:BUTTER
   }
   if(f>5)v*=.67;
@@ -890,7 +892,7 @@ function lightRibbon(){
   let u=min(j/n,rise),[x,y,f]=helix(u),ahead=rise-u,near=cos(ribbonAngle(u));
   let fog=(ice?.7:.53)+(ice?.3:.47)*near,flash=gauss(ahead,.049)*head;
   let pulse=beatLight.bands[Math.floor((1-u)*79)];
-  let a=power*(fog+flash*.62)*(1+pulse*.46),w=s0*clamp(f,.7,3.8)*(1+pulse*.31);
+  let a=power*(fog+flash*.62)*(1+pulse*.64),w=s0*clamp(f,.7,3.8)*(1+pulse*.55);
   if(prev&&f<12&&x>-40&&x<W+40&&y>-40&&y<H+40){
    line(c,prev[0],prev[1],x,y,w*(ice?4.1:9.2),icy,a*(ice?.073:.066));
    line(c,prev[0],prev[1],x,y,w*(ice?1.22:1.72),icy,a*(ice?1.12:.67));
@@ -925,7 +927,7 @@ function topStar(){
  let v=quick?ease(.51,.96,phase):silver?ease(3.15,3.36,t):ease(9.92,10.17,t);
  if(v<.001)return;
  let [x,y,f]=project(0,.006,0),burst=quick?0:gauss(t-(ice?3.48:10.46),ice?.259:.395);
- let sparkle=lampLevel*(.46*beatLight.air+.28*beatLight.mid+.47*beatLight.hit);
+ let sparkle=lampLevel*(.49*beatLight.air+.14*beatLight.mid+.64*beatLight.hit);
  let size=(.038+.0026*sin(3*tm))*S*(1+.64*burst+.167*sparkle),k=(.148+.02*sin(tm*2.3)+.137*sparkle)*S;
  flare(fc,x,y,k+burst*S*.35,ice?BLUE:PEARL,v*(.56+.44*burst),.42+burst*.61);
  if(ice){
@@ -1847,7 +1849,7 @@ function gesture(h,now){
 
 // The melody and the local media element use the same analyser, upstream of the volume knob.
 const player=new Audio(),musicPanel=$('musicPanel'),meters=Array.from($('levels').children);
-const beatLight={bass:0,air:0,mid:0,hit:0,age:5,power:0,bands:new Float32Array(80)};
+const beatLight={bass:0,air:0,mid:0,hit:0,age:5,power:0,bed:0,bands:new Float32Array(80)};
 let ac,master,analyser,track,toneGain,mediaNode,fft,sound=false,activeSong=false,song=null,objectUrl='',musicSession=0,songRevision=0,storeMusic,localOK=true;
 let lampLevel=reduced?0:.72,drumAvg=.014,midAvg=.014,airAvg=.012,lastBass=0,lastMid=0,lastAir=0,onsetAvg=.025,plateau=0;
 player.loop=true;player.preload='auto';
@@ -1920,13 +1922,20 @@ async function playMusic(){
   await Promise.all([resumed,playing]);
   if(token!==musicSession)return;
   if(!activeSong)carol();
-  sound=true;refreshMusic()
+  resetMeter();
+  // Keep intentional hand/keyboard shapes and the opening, never interrupt a song with the automatic demo.
+  if(scripted&&form===1&&!stream&&!starting)finishTree();
+  scripted=false;sound=true;refreshMusic()
  }catch(e){
   if(token!==musicSession)return;
   stopMusic();toast(e.name==='NotAllowedError'?'请点播放键开始播放。':'无法播放，请换用浏览器支持的音频文件。')
  }
 }
 function music(){if(sound)stopMusic();else return playMusic()}
+function openMusicView(){
+ if(new URLSearchParams(location.search).get('music')!=='1')return;
+ finishTree();setPanel(true)
+}
 function setPanel(open){
  musicPanel.hidden=!open;$('soundBtn').setAttribute('aria-expanded',String(open));wake()
 }
@@ -2018,7 +2027,7 @@ function bindMusic(){
  };
  player.ontimeupdate=player.ondurationchange=progressMusic;
  player.onpause=()=>{if(activeSong&&sound&&player.paused){sound=false;refreshMusic()}};
- $('timeSeek').oninput=e=>{if(Number.isFinite(player.duration))player.currentTime=+e.target.value};
+ $('timeSeek').oninput=e=>{if(Number.isFinite(player.duration)){player.currentTime=+e.target.value;resetMeter()}};
  $('gainSlider').oninput=e=>{
   const v=+e.target.value;$('gainVal').textContent=v+'%';
   if(master)master.gain.setTargetAtTime(v/100,ac.currentTime,.026)
@@ -2028,7 +2037,7 @@ function bindMusic(){
  document.addEventListener('pointerdown',e=>{
   if(!musicPanel.hidden&&!musicPanel.contains(e.target)&&!$('soundBtn').contains(e.target))setPanel(false)
  },true);
- refreshMusic();restoreTune()
+ refreshMusic();restoreTune();openMusicView()
 }
 
 // FFT amplitudes are compressed per band so quiet acoustic tracks and loud masters both work.
@@ -2039,6 +2048,25 @@ function bandEnergy(lo,hi){
  for(let i=begin;i<end;i++)if(fft[i]>-87)sum+=10**(.1*fft[i]);
  return sqrt(sum)
 }
+// Spectral flux also catches a new note when total track loudness scarcely changes.
+const previousSpectrum=new Float32Array(1024);
+let fluxMean=.14;
+function resetMeter(){
+ previousSpectrum.fill(0);fluxMean=.14;
+ drumAvg=midAvg=airAvg=.014;lastBass=lastMid=lastAir=plateau=0;onsetAvg=.025;
+ const r=beatLight;
+ r.age=5;r.hit=r.power=r.bass=r.mid=r.air=0;r.bands.fill(0)
+}
+function noteAttack(dt){
+ const last=min(fft.length,Math.ceil(8000*analyser.fftSize/ac.sampleRate));
+ let flux=0,energy=0;
+ for(let i=2;i<last;i++){
+  const level=fft[i]>-78?10**(.05*fft[i]):0;
+  const rise=max(0,level-previousSpectrum[i]);
+  flux+=rise*rise;energy+=level*level;previousSpectrum[i]=level
+ }
+ return sqrt(flux/(energy+.00018))*clamp(.026/dt,.56,1.4)
+}
 function musicFrame(dt){
  const r=beatLight;
  let bass=0,mid=0,air=0,accent=0;
@@ -2048,27 +2076,31 @@ function musicFrame(dt){
   bass=bandEnergy(35,205);mid=bandEnergy(205,2150);air=bandEnergy(2150,11400);
   const fall=1-Math.exp(-dt*1.13);
   drumAvg+=fall*(bass-drumAvg);midAvg+=fall*(mid-midAvg);airAvg+=fall*(air-airAvg);
-  const change=(max(0,bass-lastBass)*1.63+max(0,mid-lastMid)+max(0,air-lastAir)*1.09)/(.015+drumAvg+midAvg+.55*airAvg);
-  onsetAvg=lerp(onsetAvg,min(1,change),1-Math.exp(-dt*2.48));
-  if(change>max(.07,onsetAvg*1.43)&&r.age>.29&&bass+mid+air>.0025){
-   accent=clamp(.36+.69*change);r.age=0;plateau=accent
+  const rise=(max(0,bass-lastBass)*1.63+max(0,mid-lastMid)+max(0,air-lastAir)*1.09)/(.015+drumAvg+midAvg+.55*airAvg);
+  const flux=noteAttack(dt),learn=1-Math.exp(-dt*2.48);
+  onsetAvg=lerp(onsetAvg,min(1,rise),learn);
+  fluxMean=lerp(fluxMean,min(1,flux),learn);
+  const onset=rise>max(.07,onsetAvg*1.43)||flux>max(.38,fluxMean*2.05);
+  if(onset&&r.age>.29&&bass+mid+air>.0025){
+   accent=clamp(.37+.78*max(rise,.54*flux));r.age=0;plateau=accent
   }
   lastBass=bass;lastMid=mid;lastAir=air;
   bass=clamp(bass/(.008+1.53*drumAvg));mid=clamp(mid/(.009+1.66*midAvg));air=clamp(air/(.002+1.62*airAvg))
  }else{
   lastBass=lastMid=lastAir=0;plateau=0
  }
- const env=(a,b)=>lerp(a,b,1-Math.exp(-dt*(a<b?24:6.2)));
+ const env=(a,b)=>lerp(a,b,1-Math.exp(-dt*(a<b?32:8.7)));
  r.bass=env(r.bass,bass);r.mid=env(r.mid,mid);r.air=env(r.air,air);
- r.hit=max(accent,r.hit*Math.exp(-dt*5.45));
+ r.hit=max(accent,r.hit*Math.exp(-dt*8.6));
  const mix=lampLevel;
- r.power=mix*clamp(.48*r.bass+.34*r.mid+.26*r.air+.49*r.hit);
+ r.bed=lerp(r.bed,sound&&ac?.state==='running'?1:0,1-Math.exp(-dt*4.6));
+ r.power=mix*clamp(.42*r.bass+.27*r.mid+.21*r.air+.74*r.hit);
  // A softly edged wave travels from the lowest branches towards the star on each onset.
  for(let i=0;i<r.bands.length;i++){
   const y=i/(r.bands.length-1);
   const voice=r.bass*y*y+r.air*(1-y)*(1-y)+2*r.mid*y*(1-y);
-  const wave=plateau*gauss(y-(1.05-r.age*1.99),.178)*(1-ease(.48,.71,r.age));
-  r.bands[i]=mix*clamp(.72*voice+.41*r.hit+.63*wave,0,1.28)
+  const wave=plateau*gauss(y-(1.045-r.age*2.56),.155)*(1-ease(.38,.49,r.age));
+  r.bands[i]=mix*clamp(.48*voice+.76*r.hit+.94*wave,0,1.48)
  }
  if(!musicPanel.hidden){
   const bars=[r.bass,.62*r.bass+.38*r.mid,max(r.mid,r.hit),.54*r.air+.46*r.mid,r.air];
@@ -2090,8 +2122,8 @@ function lightBeat(){
   const scale=v*near*level*(.76+.24*sin(tm*3+i*13.91));
   if(scale<.015)continue;
   const img=ice?AQUA:BUTTER;
-  emit(x,y,S*f*(.031+.047*scale),img,scale*1.2,1);
-  emit(x,y,S*f*(.065+.126*scale),img,scale*.29)
+  emit(x,y,S*f*(.029+.06*scale),img,scale*1.42,1);
+  emit(x,y,S*f*(.065+.143*scale),ice?BLUE:GOLD,scale*.34)
  }
 }
 
