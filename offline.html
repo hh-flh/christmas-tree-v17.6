@@ -360,7 +360,7 @@ header .round:hover,#albumBtn:hover,#cam[aria-pressed=true]{background:#53698459
 <div class="guideRow"><svg><use href="#hand"/></svg><div><b>张开手掌，左右转动</b><small>看大图时左右挥手切换照片，握拳放回。</small></div></div>
 <div class="guideRow"><svg><use href="#pinch"/></svg><div><b>食指选照片，捏合放大</b><small>等相框亮起，拇指和食指捏合。看大图时双掌拉开或靠近可缩放。</small></div></div>
 <div class="guideRow"><svg><use href="#flare"/></svg><div><b>竖起大拇指，绽放烟花</b><small>也可以点击树顶星星，或双击夜空。</small></div></div>
-<p>指尖或鼠标划过夜空会牵动星尘，拖动树身可以旋转。轻触屏幕唤出工具。按 1、2、3 切换银河、圣诞树、爱心，按 T 切换配色，按 R 重播。照片和镜头画面仅在本机处理。</p>
+<p>用手指在触屏上滑动或在镜头前伸出食指可牵动星尘。鼠标拖动旋转，点击照片放大。轻触屏幕唤出工具。按 1、2、3 切换银河、圣诞树、爱心，按 T 切换配色，按 R 重播。照片和镜头画面仅在本机处理。</p>
 <button class="gold pill" id="understood">知道了</button>
 </dialog>
 <dialog id="album" class="sheet">
@@ -491,7 +491,7 @@ function background(){
 }
 function cue(){
  for(let b of modes)b.setAttribute('aria-pressed',String(+b.dataset.mode===form));
- $('cue').textContent=stream?'握拳聚成树 · 双掌分开变星海':'按住划动，牵引星尘';
+ $('cue').textContent=stream?'握拳聚成树 · 双掌分开变星海':'左右拖动旋转 · 点击照片放大';
  document.body.classList.toggle('silver',ice);$('theme').setAttribute('aria-pressed',String(ice));
  $('themeLabel').textContent=ice?'冰晶银':'极光金';
  $('theme').title=ice?'切换到极光金':'切换到冰晶银'
@@ -954,14 +954,41 @@ function floorShine(){
   emit(x,y,max(1.4,S*(.0016+p.s**8*.018)),p.k>.375&&p.k<.625?p.tone:p.cold,v*k*(.16+1.01*p.l),p.s>.986?1:0)
  }
 }
+// Snow sits behind the glowing stage and the photo frames. Its seed is independent of gestures.
+const powder=stamp(48,b=>fade(b,0,0,50,['#faffff','#e7f4ffff','#dcecffb3','#cee3ff32','#c2dcff00']));
+const driftSeed=seed(991221);
+for(let i=0;i<1320;i++){
+ const depth=driftSeed()**1.78;
+ flakes.push({x:driftSeed(),y:driftSeed(),depth,fall:(.027+.078*depth)*(.81+.42*driftSeed()),
+  phase:TAU*driftSeed(),freq:.5+.72*driftSeed(),wind:.011+.019*driftSeed(),
+  size:(1.8+5.8*depth+7.3*depth**9)*(.74+.49*driftSeed()),opacity:.37+.47*driftSeed()})
+}
+function snowfall(){
+ const count=min(flakes.length,Math.round(128+W*H/1840)),t=tm;
+ const scale=clamp(sqrt(W*H/1190000),.74,1.35),wind=12*sin(t*.415)+5*sin(t*.83);
+ const cover=skyGain*.88+.12;
+ c.save();
+ for(let i=0;i<count;i++){
+  const p=flakes[i],d=p.depth,near=d>.84;
+  const y=((p.y+t*p.fall)%1)*(H+28)-14;
+  const drift=t*p.wind*(.4+.57*d);
+  const x=((p.x+drift)%1)*(W+116)-58+(wind+21*sin(t*p.freq+p.phase))*(.34+d);
+  const ground=ice?1:1-(1-d)*ease(F-H*.109,F+H*.061,y);
+  const hollow=1-.56*(1-ease(.09,.44,abs(x-CX)/S))*ease(CY-H*.1,CY+S*.26,y);
+  c.globalAlpha=p.opacity*cover*hollow*ground*(.78+.17*sin(p.phase+t*1.34))*(near?.56:1);
+  const size=p.size*scale;
+  put(c,near?snow:powder,x,y,size,size*(1.05+.14*d))
+ }
+ c.restore()
+}
 function skyDust(){
  const t=tm;
  for(let i=0;i<(gl?2050:520);i++){
   const p=dust[20531+i],near=p.s**14;
   let x=W*p.k+.015*S*sin(t*.69+p.phase);
-  let y=ice?H*((p.l+tm*(.028+.059*p.b))%1):H*p.l;
+  let y=H*p.l;
   let v=(.19+1.21*near)*(.44+.34*sin(t*(.7+p.m)+p.a));
-  emit(x,y,(ice?3.7:1.66)+near*max(2,S*(ice?.011:.0092)),p.cold,v*(ice?1.78:skyGain),p.s>.996?1:0)
+  emit(x,y,1.66+near*max(2,S*.0092),p.cold,v*(ice?.81:skyGain),p.s>.996?1:0)
  }
 }
 function inscription(){
@@ -1091,7 +1118,7 @@ function galacticLights(){
   if(n>=0){glyph(false,W*(portrait?.29:.322),H*.459,S*.168,n);glyph(true,W*(portrait?.697:.656),H*.311,S*.175,n-1.92)}
  }
 }
-let field=[],vortex=null,mouseTrail=null,thread=[];
+let field=[],vortex=null,thread=[];
 function silk(x,y){
  const last=thread.at(-1);
  if(!last||hypot(last.x-x,last.y-y)>S*.004)thread.push({x,y,t:tm});
@@ -1134,8 +1161,8 @@ function pull(x,y,amount=13){
 }
 function flow(dt){
  if(reduced||focus>=0)return;
- let x=point?.x??mouseTrail?.x,y=point?.y??mouseTrail?.y;
- if(x!=null&&(point||drag||tm-mouseTrail.stamp<.12))pull(x,y,gl?28:9);
+ const source=point||drag?.touch;
+ if(source)pull(source.x,source.y,gl?28:9);
  drawSilk();let center=vortex&&tm-vortex.time<.16?vortex:null,d=min(.046,dt);
  const speed=2.15*S;
  for(let i=field.length-1;i>=0;i--){
@@ -1643,7 +1670,7 @@ function tick(now){
   angle=lerp(angle,target,1-Math.exp(-14*dt))
  }
  c.clearRect(0,0,W,H);fc.clearRect(0,0,W,H);
- beginPoints();skyDust();floorShine();galacticLights();emitCloud();starTunnel();lightRibbon();prologue();playBursts();flow(dt);
+ snowfall();beginPoints();skyDust();floorShine();galacticLights();emitCloud();starTunnel();lightRibbon();prologue();playBursts();flow(dt);
  flush();topStar();inscription();drawPictures();requestAnimationFrame(tick)
 }
 function onScene(){
@@ -1659,14 +1686,15 @@ function onScene(){
  cue();
  scene.onpointerdown=e=>{
   if(e.button!==0)return;
-  scripted=false;pull(e.clientX,e.clientY,40);
-  scene.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,prev:e.clientX,at:performance.now(),start:angle,id:e.pointerId,dist:0};vel=0
+  scripted=false;
+  const touch=e.pointerType==='touch'?{x:e.clientX,y:e.clientY}:null;
+  if(touch)pull(touch.x,touch.y,40);
+  scene.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,prev:e.clientX,at:performance.now(),start:angle,id:e.pointerId,dist:0,touch};vel=0
  };
  scene.onpointermove=e=>{
   const x=e.clientX,y=e.clientY;
-  mouseTrail={x,y,stamp:tm};
-  if(!reduced&&!point)silk(x,y);
   if(drag&&drag.id===e.pointerId){
+   if(drag.touch){drag.touch.x=x;drag.touch.y=y}
    drag.dist=max(drag.dist,hypot(x-drag.x,y-drag.y));
    if(drag.dist>5){
     stopSpin();hover=-1;let now=performance.now();target=drag.start+(x-drag.x)/S*4.6;
